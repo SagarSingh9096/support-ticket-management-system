@@ -12,7 +12,10 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
-    authApi.me().then(setUser).catch(() => localStorage.removeItem("deskflow_access")).finally(() => setLoading(false));
+    authApi.me().then(setUser).catch(() => {
+      localStorage.removeItem("deskflow_access");
+      localStorage.removeItem("deskflow_refresh");
+    }).finally(() => setLoading(false));
   }, []);
 
   const value = useMemo(() => ({
@@ -21,6 +24,7 @@ export function AuthProvider({ children }) {
     async login(credentials) {
       const result = await authApi.login(credentials);
       localStorage.setItem("deskflow_access", result.access);
+      localStorage.setItem("deskflow_refresh", result.refresh);
       setUser(result.user);
     },
     async register(data) {
@@ -29,6 +33,7 @@ export function AuthProvider({ children }) {
     async logout() {
       try { await authApi.logout(); } finally {
         localStorage.removeItem("deskflow_access");
+        localStorage.removeItem("deskflow_refresh");
         setUser(null);
       }
     },

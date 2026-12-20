@@ -110,7 +110,7 @@ A live deployment is optional for this assignment. If deployed, replace the loca
 
 ## Known limitations
 
-The assignment version uses JWT access tokens stored in browser local storage to keep the learning flow small and visible. A production version should consider secure HTTP-only refresh-cookie handling, rate limiting, email verification, audit logs, and a more robust token revocation strategy. Pagination is not included because the core requirements were prioritized.
+The assignment version uses JWT access and refresh tokens stored in browser local storage to keep the learning flow small and visible. Access tokens last 30 minutes and the frontend automatically refreshes them for up to 7 days using the refresh token. A production version should consider secure HTTP-only refresh-cookie handling, rate limiting, email verification, audit logs, and a more robust token revocation strategy. Pagination is not included because the core requirements were prioritized.
 
 ## AI assistance disclosure
 

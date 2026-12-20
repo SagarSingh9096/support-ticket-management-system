@@ -1,11 +1,28 @@
 const API_ROOT = import.meta.env.VITE_API_URL || "/api";
 
-export async function apiRequest(path, options = {}) {
+async function refreshAccessToken() {
+  const refresh = localStorage.getItem("deskflow_refresh");
+  if (!refresh) return false;
+  const response = await fetch(`${API_ROOT}/auth/refresh/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh }),
+  });
+  if (!response.ok) return false;
+  const payload = await response.json();
+  localStorage.setItem("deskflow_access", payload.access);
+  return true;
+}
+
+export async function apiRequest(path, options = {}, retry = true) {
   const token = localStorage.getItem("deskflow_access");
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const response = await fetch(`${API_ROOT}${path}`, { ...options, headers });
+  if (response.status === 401 && retry && path !== "/auth/refresh/" && await refreshAccessToken()) {
+    return apiRequest(path, options, false);
+  }
   const contentType = response.headers.get("content-type") || "";
   const payload = contentType.includes("application/json") ? await response.json() : null;
   if (!response.ok) {
