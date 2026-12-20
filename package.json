@@ -1,0 +1,10 @@
+{
+  "name": "support-ticket-system",
+  "private": true,
+  "scripts": {
+    "install:all": "python3 -m pip install -r backend/requirements.txt && npm --prefix frontend install",
+    "dev:backend": "python3 backend/manage.py runserver 0.0.0.0:8000",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "test:backend": "python backend/manage.py test tickets.tests"
+  }
+}
