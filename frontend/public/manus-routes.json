@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"Deskflow dashboard"},{"path":"/login","title":"Sign in"},{"path":"/register","title":"Create account"},{"path":"/tickets/new","title":"Create ticket"},{"path":"/tickets/:id","title":"Ticket details"},{"path":"/admin","title":"Admin dashboard"}]}

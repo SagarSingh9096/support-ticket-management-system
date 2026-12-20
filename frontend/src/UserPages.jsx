@@ -1,0 +1,29 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ticketApi } from "./api";
+import { Alert, AppShell, EmptyState, Loading, PriorityBadge, StatusBadge, formatDate } from "./components";
+
+export function UserDashboard() {
+  const [tickets, setTickets] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
+  async function load() { setLoading(true); try { setTickets(await ticketApi.listMine()); } catch (err) { setError(err.message); } finally { setLoading(false); } }
+  useEffect(() => { load(); }, []);
+  return <AppShell><div className="page-heading"><div><p className="eyebrow">Your workspace</p><h1>My tickets</h1><p className="page-subtitle">Keep your support requests visible from first question to final resolution.</p></div><Link className="primary-button" to="/tickets/new">＋ New ticket</Link></div><Alert>{error}</Alert>{loading ? <Loading /> : tickets.length === 0 ? <EmptyState title="No tickets yet" message="Create your first ticket when something needs attention." action={<Link className="secondary-button" to="/tickets/new">Create a ticket</Link>} /> : <div className="ticket-list">{tickets.map(ticket => <Link to={`/tickets/${ticket.id}`} className="ticket-card" key={ticket.id}><div className="ticket-card-top"><div><span className="ticket-id">Ticket #{String(ticket.id).padStart(4, "0")}</span><h2>{ticket.title}</h2></div><StatusBadge value={ticket.status} /></div><p>{ticket.description}</p><div className="ticket-card-bottom"><PriorityBadge value={ticket.priority} /><span>Updated {formatDate(ticket.updated_at)}</span></div></Link>)}</div>}</AppShell>;
+}
+
+const emptyForm = { title: "", description: "", priority: "MEDIUM" };
+export function TicketFormPage({ edit = false }) {
+  const { id } = useParams(); const navigate = useNavigate(); const [form, setForm] = useState(emptyForm); const [loading, setLoading] = useState(edit); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  useEffect(() => { if (edit) ticketApi.get(id).then(ticket => setForm({ title: ticket.title, description: ticket.description, priority: ticket.priority })).catch(err => setError(err.message)).finally(() => setLoading(false)); }, [edit, id]);
+  async function submit(event) { event.preventDefault(); setError(""); setBusy(true); try { const ticket = edit ? await ticketApi.update(id, form) : await ticketApi.create(form); navigate(`/tickets/${ticket.id}`); } catch (err) { const data = err.data || {}; setError(Object.values(data).flat()[0] || err.message); } finally { setBusy(false); } }
+  return <AppShell><div className="narrow-page"><Link className="back-link" to={edit ? `/tickets/${id}` : "/"}>← Back</Link><p className="eyebrow">{edit ? "Update request" : "New request"}</p><h1>{edit ? "Edit ticket" : "Create a ticket"}</h1><p className="page-subtitle">Give the support team enough context to understand what happened and what you need.</p>{loading ? <Loading /> : <><Alert>{error}</Alert><form onSubmit={submit} className="card form-stack"><label>Title<input required minLength="5" maxLength="120" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="What do you need help with?" /><small>Use a short, specific summary.</small></label><label>Description<textarea required minLength="10" maxLength="4000" rows="7" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Tell us what happened, what you expected, and any useful context." /><small>At least 10 characters.</small></label><label>Priority<select value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })}><option value="LOW">Low — can wait</option><option value="MEDIUM">Medium — needs attention</option><option value="HIGH">High — blocking work</option></select></label><div className="form-actions"><Link className="secondary-button" to={edit ? `/tickets/${id}` : "/"}>Cancel</Link><button className="primary-button" disabled={busy}>{busy ? "Saving…" : edit ? "Save changes" : "Create ticket"}</button></div></form></>}</div></AppShell>;
+}
+
+export function TicketDetailPage() {
+  const { id } = useParams(); const navigate = useNavigate(); const [ticket, setTicket] = useState(null); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
+  useEffect(() => { ticketApi.get(id).then(setTicket).catch(err => setError(err.message)); }, [id]);
+  async function remove() { if (!window.confirm("Delete this open ticket? This cannot be undone.")) return; setBusy(true); try { await ticketApi.remove(id); navigate("/"); } catch (err) { setError(err.message); } finally { setBusy(false); } }
+  if (error) return <AppShell><Alert>{error}</Alert><Link className="secondary-button" to="/">Back to tickets</Link></AppShell>;
+  if (!ticket) return <AppShell><Loading /></AppShell>;
+  const canEdit = ticket.status === "OPEN";
+  return <AppShell><div className="narrow-page"><Link className="back-link" to="/">← Back to my tickets</Link><div className="detail-header"><div><span className="ticket-id">Ticket #{String(ticket.id).padStart(4, "0")}</span><h1>{ticket.title}</h1></div><StatusBadge value={ticket.status} /></div><div className="detail-meta"><PriorityBadge value={ticket.priority} /><span>Created {formatDate(ticket.created_at)}</span><span>Updated {formatDate(ticket.updated_at)}</span></div><article className="card ticket-description"><h3>Request details</h3><p>{ticket.description}</p></article>{canEdit ? <div className="form-actions"><Link className="secondary-button" to={`/tickets/${id}/edit`}>Edit ticket</Link><button className="danger-button" disabled={busy} onClick={remove}>Delete ticket</button></div> : <p className="helper-note">This ticket is {ticket.status_label.toLowerCase()} and can no longer be edited.</p>}</div></AppShell>;
+}
