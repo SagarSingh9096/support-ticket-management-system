@@ -4,7 +4,7 @@ Deskflow is a small full-stack support ticket system created for the Full Stack 
 
 ## Technology choices
 
-The backend uses **Python, Django, Django REST Framework, SQLite, and JWT authentication**. The frontend uses **React, Vite, React Router, and plain CSS**. SQLite is used because it is persistent, portable, and easy for a reviewer to set up locally.
+The backend uses **Python, Django, Django REST Framework, SQLite, JWT authentication, and RapidFuzz**. The frontend uses **React, Vite, React Router, and plain CSS**. SQLite is used because it is persistent, portable, and easy for a reviewer to set up locally.
 
 The project is intentionally split into a readable `backend` and `frontend` directory. API requests start in `frontend/src/api.js`, pass through Django REST Framework views and serializers, and are stored in the SQLite database.
 
@@ -12,7 +12,7 @@ The project is intentionally split into a readable `backend` and `frontend` dire
 
 Regular users can register, log in, create tickets, see their own tickets, open a ticket for details, and edit or delete their own tickets while they are still Open. New registrations are always regular users.
 
-Administrators have a separate dashboard with ticket counts, title/description search, status and priority filters, and a status selector for moving tickets between Open, In Progress, and Resolved.
+Administrators have a separate dashboard with ticket counts, typo-tolerant title/description search, status and priority filters, and a status selector for moving tickets between Open, In Progress, and Resolved. Search requests are debounced so the server is not called for every keystroke.
 
 The backend validates input, hashes passwords using Django’s password system, returns only owner tickets to regular users, and blocks administrator endpoints for regular users. The interface includes loading, empty, validation, success, error, and responsive mobile states.
 

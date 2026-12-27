@@ -1,4 +1,6 @@
-from django.db.models import Q
+import re
+
+from rapidfuzz.fuzz import ratio
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -67,12 +69,31 @@ class AdminTicketViewSet(viewsets.ReadOnlyModelViewSet):
         status_filter = self.request.query_params.get("status")
         priority_filter = self.request.query_params.get("priority")
         search = self.request.query_params.get("search", "").strip()
+
         if status_filter:
             queryset = queryset.filter(status=status_filter)
+
         if priority_filter:
             queryset = queryset.filter(priority=priority_filter)
+
         if search:
-            queryset = queryset.filter(Q(title__icontains=search) | Q(description__icontains=search))
+            search_words = re.findall(r"[a-z0-9]+", search.lower())
+            matching_ids = []
+
+            for ticket in queryset:
+                ticket_text = f"{ticket.title} {ticket.description}".lower()
+                ticket_words = re.findall(r"[a-z0-9]+", ticket_text)
+
+                words_match = bool(search_words) and all(
+                    max(ratio(search_word, ticket_word) for ticket_word in ticket_words) >= 85
+                    for search_word in search_words
+                )
+
+                if words_match:
+                    matching_ids.append(ticket.id)
+
+            queryset = queryset.filter(id__in=matching_ids)
+
         return queryset
 
     @action(detail=True, methods=["patch"])

@@ -12,7 +12,7 @@ export function LoginPage() {
   const [form, setForm] = useState({ username: "", password: "" }); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
   async function submit(event) { event.preventDefault(); setError(""); setBusy(true); try { await login(form); navigate(location.state?.from || "/"); } catch (err) { setError(err.data?.non_field_errors?.[0] || err.message); } finally { setBusy(false); } }
   return <AuthLayout title="Sign in to your workspace" intro="Pick up where you left off and keep every request moving." footer={<>New here? <Link to="/register">Create an account</Link></>}>
-    <Alert>{error}</Alert><form onSubmit={submit} className="form-stack"><label>Username<input required value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} placeholder="e.g. alex" /></label><label>Password<input required type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="Your password" /></label><button className="primary-button" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button></form><div className="demo-hint"><strong>Demo access</strong><span>Requester: demo / User123!</span><span>Admin: admin / Admin123!</span></div>
+    <Alert>{error}</Alert><form onSubmit={submit} className="form-stack"><label>Username<input required value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} placeholder="e.g. alex" /></label><label>Password<input required type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="Your password" /></label><button className="primary-button" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button></form>
   </AuthLayout>;
 }
 
